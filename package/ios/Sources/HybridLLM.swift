@@ -1421,7 +1421,7 @@ private final class HybridLLMCore {
         case .success(let value):
             sink.didCompleteTool(id: call.id, result: value)
         case .failure(let error):
-            sink.didFailTool(id: call.id, error: error.localizedDescription)
+            sink.didFailTool(id: call.id, error: toolFailureMessage(error))
         }
     }
 
@@ -1430,7 +1430,7 @@ private final class HybridLLMCore {
         case .success(let value):
             return value
         case .failure(let error):
-            return dictionaryToJson(["error": error.localizedDescription])
+            return dictionaryToJson(["error": toolFailureMessage(error)])
         }
     }
 

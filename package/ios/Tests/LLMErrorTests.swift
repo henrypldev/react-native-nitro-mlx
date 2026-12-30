@@ -23,6 +23,7 @@ func expect(_ condition: @autoclosure () -> Bool, _ message: String) throws {
 struct LLMErrorTests {
     static func main() throws {
         try errorDescriptions()
+        try toolFailureMessages()
         try failureStages()
         try generationStageRawValues()
         print("LLMErrorTests passed")
@@ -49,6 +50,19 @@ struct LLMErrorTests {
                 == "Generation failed during generate: boom",
             "localizedDescription reaches the JS-facing message"
         )
+    }
+
+    private static func toolFailureMessages() throws {
+        // Like Nitro's RuntimeError before 0.37.2, TestFailure has a description only.
+        let message = "Invalid arguments for tool \"timer\". Fix the arguments and call the tool again."
+        let rejected: Error = TestFailure.failed(message)
+        try expect(toolFailureMessage(rejected) == message, "keep the handler's recovery hint")
+
+        let unknown = LLMError.generationFailed(stage: "tool", message: "Unknown tool: timer")
+        try expect(toolFailureMessage(unknown) == unknown.localizedDescription, "keep localized errors")
+
+        let native = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "try later"])
+        try expect(toolFailureMessage(native) == "try later", "keep native errors")
     }
 
     private static func failureStages() throws {
