@@ -25,6 +25,13 @@ public enum LLMError: Error, LocalizedError {
     }
 }
 
+// Nitro before 0.37.2 puts the JS rejection message in RuntimeError.description
+// without conforming to LocalizedError. Keep native error messages intact.
+func toolFailureMessage(_ error: Error) -> String {
+    if type(of: error) is NSError.Type { return error.localizedDescription }
+    return (error as? LocalizedError)?.errorDescription ?? String(describing: error)
+}
+
 /// Phases of a generation call, reported by failed generation outcomes.
 public enum GenerationStage: String {
     case prepare
